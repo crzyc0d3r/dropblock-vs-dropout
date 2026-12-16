@@ -1,9 +1,6 @@
-# DropBlock vs. Dropout
+# DropBlock vs. dropout
 
-A from-scratch NumPy demonstration of why plain dropout barely regularizes
-convolutional feature maps, and why DropBlock — dropping contiguous
-`block_size × block_size` regions instead of independent pixels — actually
-removes information.
+Measure how much a pixel’s neighbors reveal after dropout. This NumPy experiment compares independently dropped pixels with the contiguous regions masked by DropBlock on the same correlated feature map.
 
 ## Why
 
@@ -21,6 +18,8 @@ applies both masks at the same drop rate, and computes the correlation between t
 true values at dropped locations and what a 3×3 neighbourhood average (a stand-in
 for the next conv layer) can still see there.
 
+![DropBlock vs. dropout · Architecture and data flow](docs/architecture.svg)
+
 ## Sample output
 
 ```
@@ -28,16 +27,17 @@ dropout   dropped  90 px, leakage corr = 0.986
 dropblock dropped 174 px, leakage corr = 0.586
 ```
 
-Dropout's dropped pixels are ~99% recoverable from their neighbours; DropBlock's
-are not. The printed ASCII masks show the scattered-pixels vs. contiguous-blocks
-difference at a glance.
+In this sample, the neighborhood estimate correlates more strongly with the
+hidden values under dropout (0.986) than under DropBlock (0.586). Correlation
+measures association. It does not give the percentage of pixels recovered.
+The printed masks show the difference between scattered pixels and blocks.
 
 ## Code map
 
 | File | Responsibility |
 | --- | --- |
-| `dropblock.py` | `gamma()` seed-rate correction, `dropblock_mask()`, `dropout_mask()`, and train-time rescaled `apply()` |
-| `compare.py` | Correlated feature-map generator, leakage metric, side-by-side comparison and mask visualization |
+| [`dropblock.py`](dropblock.py) | `gamma()` seed-rate correction, `dropblock_mask()`, `dropout_mask()`, and train-time rescaled `apply()` |
+| [`compare.py`](compare.py) | Correlated feature-map generator, leakage metric, side-by-side comparison and mask visualization |
 
 ## Run
 
